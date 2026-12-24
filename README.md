@@ -1,27 +1,16 @@
-# Su Wanning — a voice-first NPC you can call
+# Su Wanning — a voice-first NPC you can actually call
 
-Su Wanning (苏晚宁) is an original fictional character: a 26-year-old knitwear
-designer from a small coastal town in Zhejiang, quietly elegant, a little
-wistful, who styles people by the weather. This project brings her to life on
-a real phone call for the **Twilio Voice AI Hackathon, Track 2: The
-Voice-First NPC**.
+Su Wanning (苏晚宁) is an original fictional character: a knitwear designer from a small coastal town in Zhejiang, quietly elegant and a little wistful. This project brings her to life on a real phone call using Twilio Conversation Relay.
 
-Call the number and she answers in character, remembers what you tell her
-during the call, reacts when you interrupt her, and offers scenes:
-press **1** for her café, **2** and she styles an outfit for your day,
-**3** for a story from her hometown. She speaks English by default and
-switches to Chinese if you do.
+Call the configured Twilio number and she answers in character, remembers what you tell her during the call, and reacts when you interrupt her. Press **1** for her café, **2** for outfit styling, or **3** for a story from her hometown. Each key first confirms the selected scene aloud; pressing a key while she is speaking cancels that reply and starts the selected scene. She speaks English by default and can respond in Chinese.
 
 ## How it works
 
-- **Twilio Conversation Relay** handles the call, speech-to-text,
-  text-to-speech and turn-taking.
+- **Twilio Conversation Relay** handles the call, speech-to-text, text-to-speech and turn-taking.
 - `POST /twiml` returns TwiML connecting the call to this server's WebSocket.
-- `WS /relay` receives `setup` / `prompt` / `interrupt` / `dtmf` messages and
-  streams back `text` tokens from any OpenAI-compatible LLM, so she starts
-  speaking before the full reply is generated.
-- `persona.js` holds her character bible and speaking rules: short spoken
-  sentences, one gentle question at a time, memory of caller details.
+- `WS /relay` receives `setup` / `prompt` / `interrupt` / `dtmf` messages and streams back text tokens from any OpenAI-compatible LLM.
+- `conversation.js` confirms each DTMF scene, cancels any active generation when a new key or interruption arrives, and keeps completed turns in conversation history.
+- `persona.js` holds her character bible and speaking rules: short spoken sentences, one gentle question at a time, and memory of caller details.
 
 ## Run it
 
@@ -32,11 +21,15 @@ npm start
 ```
 
 Then point a Twilio voice number's webhook at `https://<your-host>/twiml`.
-Without an LLM key the server runs in offline demo mode with canned
-in-character lines, which is also how `npm test` simulates a call locally.
+
+Run the automated WebSocket and DTMF regression suite with:
+
+```bash
+npm test
+```
+
+The suite uses a deterministic mock LLM and verifies all three scene confirmations, DTMF during assistant speech, and Chinese-language confirmation.
 
 ## Status
 
-Prototype: server, persona, TwiML, DTMF scenes, interrupt handling and
-webhook signature validation are in place and locally tested. Remaining:
-deploy, attach a Twilio number, tune her voice, record the demo video.
+The prototype includes the Conversation Relay server, character persona, webhook signature validation, interrupt handling, and three DTMF scenes with explicit acknowledgements. The DTMF behavior is covered by local automated tests.
