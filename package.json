@@ -1,0 +1,1 @@
+{"dependencies":{"ws":"^8.18.0"},"description":"Su Wanning — a voice-first NPC you can call, built on Twilio Conversation Relay","license":"MIT","main":"server.js","name":"su-wanning-voice-npc","scripts":{"start":"node server.js","test":"node test/simulate-call.js"},"type":"module","version":"0.1.0"}
